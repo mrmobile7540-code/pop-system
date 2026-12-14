@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<body>
+<canvas id="c" width="192" height="192"></canvas>
+<script>
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, 192, 192);
+  ctx.fillStyle = "#38bdf8";
+  ctx.beginPath();
+  ctx.roundRect(24, 24, 144, 144, 28);
+  ctx.fill();
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 56px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("MM", 96, 100);
+
+  const link = document.createElement("a");
+  link.download = "icon-192.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+</script>
+</body>
+</html>
