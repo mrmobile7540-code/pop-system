@@ -3,1152 +3,933 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Mr Mobile And Computers - POS &amp; Repair Desk</title>
   <style>
     :root {
-      --bg: #0b1220;
-      --panel: #131c31;
-      --card: #0d1526;
-      --text: #f8fafc;
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-2: #172033;
+      --card: #0c1220;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #22c55e;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --border: #253452;
+      --border: #243049;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
+
+    /* Top Bar */
+    .topbar {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
-    header small { color: var(--muted); display: block; margin-top: 2px; }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
       padding: 10px 16px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .tab-btn {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.84rem;
-      cursor: pointer;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 0.9rem;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #051923;
-      border-color: var(--accent);
+    .brand strong { display: block; font-size: 0.98rem; }
+    .brand small { color: var(--muted); font-size: 0.74rem; }
+
+    .nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-btn {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-weight: 600; font-size: 0.82rem; cursor: pointer;
     }
-    .container { max-width: 1240px; margin: 18px auto; padding: 0 14px; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: grid; gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .card {
+    .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .wrap { max-width: 1360px; margin: 16px auto; padding: 0 14px; }
+    .view { display: none; }
+    .view.active { display: grid; gap: 16px; }
+
+    /* POS Split Layout */
+    .pos-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .pos-grid { grid-template-columns: 1fr; } }
+
+    .panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
     }
-    .card h2, .card h3 { margin: 0 0 10px; font-size: 1.03rem; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-top: 9px; }
-    input, select {
-      width: 100%;
-      margin-top: 4px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 0.9rem;
+    .panel h2, .panel h3 { margin: 0 0 10px; font-size: 1rem; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button.action {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #051923;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.85rem;
+    .chip.active { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
+
+    .prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+    .prod-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; cursor: pointer; transition: border-color .15s, transform .1s;
     }
-    button.success { background: var(--accent-2); color: #052e16; }
-    button.warn { background: var(--warn); color: #1f1300; }
-    button.secondary { background: #293855; color: var(--text); }
-    button.danger { background: var(--danger); color: #fff; }
-    button.mini { padding: 4px 8px; font-size: 0.76rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 700; margin: 2px 2px 2px 0; }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .kpi small { color: var(--muted); display: block; font-size: 0.78rem; }
-    .kpi strong { font-size: 1.15rem; color: var(--accent); margin-top: 4px; display: block; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { color: var(--muted); font-weight: 600; }
+    .prod-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .prod-cat { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+    .prod-name { font-weight: 700; font-size: 0.88rem; margin: 4px 0; }
+    .prod-price { color: #60a5fa; font-weight: 700; font-size: 0.9rem; }
+    .prod-stock { font-size: 0.73rem; margin-top: 4px; }
+    .ok { color: var(--accent-2); font-weight: 700; }
     .low { color: var(--warn); font-weight: 700; }
     .out { color: var(--danger); font-weight: 700; }
-    .ok { color: var(--accent-2); font-weight: 700; }
-    .total-bar {
-      margin-top: 10px;
-      padding: 11px;
-      border-radius: 8px;
-      background: var(--card);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 1.05rem;
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 600px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 8px; }
+    input, select, textarea {
+      width: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 0.86rem;
     }
+
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    }
+    .kpi small { color: var(--muted); font-size: 0.75rem; display: block; }
+    .kpi strong { font-size: 1.2rem; color: #38bdf8; display: block; margin-top: 4px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    button.btn {
+      padding: 8px 12px; border: none; border-radius: 8px; font-weight: 700;
+      font-size: 0.82rem; cursor: pointer; background: var(--accent); color: #fff;
+    }
+    button.green { background: var(--accent-2); color: #042419; }
+    button.amber { background: var(--warn); color: #1f1300; }
+    button.gray { background: #26334d; color: var(--text); }
+    button.red { background: var(--danger); color: #fff; }
+    button.sm { padding: 4px 8px; font-size: 0.74rem; border-radius: 6px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-weight: 600; }
+
+    /* Kanban Repair Board */
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .col { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; min-height: 220px; }
+    .col-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 8px; color: #93c5fd; }
+    .job-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px; margin-bottom: 8px; font-size: 0.8rem;
+    }
+
     .qr-box {
-      margin-top: 12px;
-      padding: 14px;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #0b1220;
-      display: none;
-      text-align: center;
+      display: none; margin-top: 10px; padding: 12px; border-radius: 10px;
+      background: #fff; color: #0b1220; text-align: center;
     }
     .qr-box.show { display: block; }
-    .qr-box img { display: block; margin: 8px auto; max-width: 180px; height: auto; }
+    .qr-box img { display: block; margin: 8px auto; width: 165px; height: 165px; }
 
-    /* Dedicated Print Receipt Overlay */
-    #printReceiptSheet {
-      display: none;
-    }
-
-    @media (max-width: 600px) {
-      .row-2, .row-3 { grid-template-columns: 1fr; }
-    }
-
+    #printSheet { display: none; }
     @media print {
-      body > *:not(#printReceiptSheet) {
-        display: none !important;
-      }
-      #printReceiptSheet {
-        display: block !important;
-        position: static !important;
-        width: 100% !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 12px !important;
-      }
-      #printReceiptSheet h2 { margin: 0 0 4px; font-size: 1.25rem; color: #000; }
-      #printReceiptSheet p { margin: 2px 0; font-size: 0.85rem; color: #111; }
-      #printReceiptSheet table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-      #printReceiptSheet th, #printReceiptSheet td {
-        border-bottom: 1px solid #444;
-        padding: 6px 4px;
-        color: #000;
-        text-align: left;
-      }
-      #printReceiptSheet .p-total {
-        margin-top: 10px;
-        padding-top: 8px;
-        border-top: 2px solid #000;
-        display: flex;
-        justify-content: space-between;
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: #000;
-      }
-      #printReceiptSheet .p-foot {
-        margin-top: 14px;
-        border-top: 1px dashed #000;
-        padding-top: 8px;
-        font-size: 0.8rem;
-        text-align: center;
-        color: #222;
-      }
+      body > *:not(#printSheet) { display: none !important; }
+      #printSheet { display: block !important; background: #fff; color: #000; padding: 14px; }
+      #printSheet h2 { margin: 0 0 4px; font-size: 1.25rem; }
+      #printSheet p { margin: 2px 0; font-size: 0.85rem; }
+      #printSheet table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+      #printSheet th, #printSheet td { border-bottom: 1px solid #444; padding: 5px 4px; text-align: left; }
+      .p-total { margin-top: 10px; border-top: 2px solid #000; padding-top: 6px; display: flex; justify-content: space-between; font-weight: 800; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Mr Mobile And Computers</h1>
-      <small>All-in-One POS, Stock, Repair &amp; Business Desk • Tel: 0786030600 / 0766985611</small>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">MM</div>
+      <div>
+        <strong>Mr Mobile And Computers</strong>
+        <small>Galenbindunuwewa • Tel: 0786030600 / 0766985611</small>
+      </div>
     </div>
-    <span class="badge">Offline Ready</span>
+    <nav class="nav" id="mainNav">
+      <button class="nav-btn active" data-view="sellView">Sell</button>
+      <button class="nav-btn" data-view="repairView">Repairs</button>
+      <button class="nav-btn" data-view="warrantyView">Warranties</button>
+      <button class="nav-btn" data-view="installmentView">Installments</button>
+      <button class="nav-btn" data-view="stockView">Stock &amp; PDC</button>
+      <button class="nav-btn" data-view="customerView">Customers</button>
+      <button class="nav-btn" data-view="reportView">Reports &amp; Backup</button>
+    </nav>
   </header>
 
-  <nav class="nav-tabs" id="navTabs">
-    <button class="tab-btn active" data-tab="posTab">POS Billing</button>
-    <button class="tab-btn" data-tab="stockTab">Stock &amp; GRN</button>
-    <button class="tab-btn" data-tab="repairTab">Repair &amp; Tracking</button>
-    <button class="tab-btn" data-tab="creditTab">Customers &amp; Credit</button>
-    <button class="tab-btn" data-tab="warrantyTab">Warranty / IMEI</button>
-    <button class="tab-btn" data-tab="reloadTab">Reload &amp; Bills</button>
-    <button class="tab-btn" data-tab="reportTab">Reports &amp; Reset</button>
-  </nav>
-
-  <div class="container">
-    <!-- 1. POS BILLING -->
-    <section class="tab-panel active" id="posTab">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Add Bill Item</h2>
-          <form id="billForm">
-            <div class="row-2">
-              <div>
-                <label>Customer Name</label>
-                <input type="text" id="bCustName" placeholder="Optional" />
-              </div>
-              <div>
-                <label>Phone (WhatsApp)</label>
-                <input type="text" id="bCustPhone" placeholder="07XXXXXXXX" />
-              </div>
-            </div>
-            <label>Item / Service Description</label>
-            <input type="text" id="bDesc" placeholder="e.g. Display / SSD / Charger" required />
-            <div class="row-3">
-              <div>
-                <label>Qty</label>
-                <input type="number" id="bQty" min="1" value="1" required />
-              </div>
-              <div>
-                <label>Cost (LKR)</label>
-                <input type="number" id="bCost" min="0" step="10" value="0" />
-              </div>
-              <div>
-                <label>Sell Price (LKR)</label>
-                <input type="number" id="bPrice" min="0" step="10" placeholder="2500" required />
-              </div>
-            </div>
-            <div class="row-2">
-              <div>
-                <label>Payment Type</label>
-                <select id="bPayType">
-                  <option value="Cash">Cash</option>
-                  <option value="Koko / Installment">Koko / Installment</option>
-                  <option value="Credit (Due)">Credit (Due)</option>
-                </select>
-              </div>
-              <div>
-                <label>Warranty / IMEI Note</label>
-                <input type="text" id="bWarranty" placeholder="Optional IMEI or days" />
-              </div>
-            </div>
-            <div class="btn-row">
-              <button type="submit" class="action">Add to Current Bill</button>
-            </div>
-          </form>
+  <main class="wrap">
+    <!-- SELL (POS GRID + CART) -->
+    <section class="view active" id="sellView">
+      <div class="pos-grid">
+        <div class="panel">
+          <div class="toolbar">
+            <input type="text" id="posSearch" placeholder="Search barcode / IMEI / item name..." style="margin:0;flex:1" />
+            <button type="button" class="btn gray" id="quickCustomBtn">+ Custom / Repair Bill</button>
+          </div>
+          <div class="chips" id="catChips"></div>
+          <div class="prod-grid" id="prodGrid"></div>
         </div>
 
-        <div class="card">
-          <h2>Current Invoice</h2>
+        <div class="panel">
+          <h2>Current Sale</h2>
+          <div class="row-2">
+            <div>
+              <label>Customer Name</label>
+              <input type="text" id="cNameInput" placeholder="Walk-in" />
+            </div>
+            <div>
+              <label>Phone (WhatsApp)</label>
+              <input type="text" id="cPhoneInput" placeholder="07XXXXXXXX" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label>Payment Method</label>
+              <select id="payMethod">
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Koko / Installment">Koko / Installment</option>
+                <option value="Store Credit">Store Credit</option>
+              </select>
+            </div>
+            <div>
+              <label>Discount (LKR)</label>
+              <input type="number" id="discountInput" min="0" value="0" />
+            </div>
+          </div>
+          <label>IMEI / Warranty Note</label>
+          <input type="text" id="imeiInput" placeholder="Optional IMEI or warranty days" />
+
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Total</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody id="billBody"></tbody>
+              <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+              <tbody id="cartBody"></tbody>
             </table>
           </div>
-          <div class="total-bar">
-            <span>Total (LKR)</span>
-            <span id="billTotal">0.00</span>
+
+          <div class="kpi" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center">
+            <span>Net Total (LKR)</span>
+            <strong id="cartNetTotal" style="margin:0">0.00</strong>
           </div>
+
           <div class="btn-row">
-            <button type="button" class="action success" id="completeSaleBtn">Print &amp; Send WhatsApp</button>
-            <button type="button" class="action" id="printOnlyBtn">Print Bill</button>
-            <button type="button" class="action secondary" id="waReceiptBtn">WhatsApp Receipt</button>
-            <button type="button" class="action danger" id="clearBillBtn">Clear</button>
+            <button type="button" class="btn green" id="checkoutPrintWaBtn">Checkout, Print &amp; WA</button>
+            <button type="button" class="btn" id="checkoutPrintBtn">Print Bill</button>
+            <button type="button" class="btn gray" id="checkoutWaBtn">WhatsApp</button>
+            <button type="button" class="btn red" id="clearCartBtn">Clear</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. STOCK & SUPPLIER GRN -->
-    <section class="tab-panel" id="stockTab">
+    <!-- REPAIRS (BOARD + JOB CARD + QR) -->
+    <section class="view" id="repairView">
       <div class="grid-2">
-        <div class="card">
-          <h2>Add / Update Stock Item</h2>
-          <form id="stockForm">
-            <label>Item Name / Barcode</label>
-            <input type="text" id="sName" placeholder="e.g. 256GB NVMe SSD" required />
-            <div class="row-3">
-              <div>
-                <label>Cost (LKR)</label>
-                <input type="number" id="sCost" min="0" step="10" value="0" required />
-              </div>
-              <div>
-                <label>Sell Price (LKR)</label>
-                <input type="number" id="sPrice" min="0" step="10" placeholder="3500" required />
-              </div>
-              <div>
-                <label>Qty</label>
-                <input type="number" id="sQty" min="0" value="5" required />
-              </div>
-            </div>
-            <label>Low Stock Alert Qty</label>
-            <input type="number" id="sMin" min="0" value="2" />
-            <div class="btn-row">
-              <button type="submit" class="action">Save to Stock</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Supplier &amp; GRN (Goods Received)</h2>
-          <form id="grnForm">
-            <label>Supplier Name</label>
-            <input type="text" id="gSupplier" placeholder="Supplier name" required />
-            <label>Stock Item (Exact or New)</label>
-            <input type="text" id="gItem" placeholder="Item name" required />
-            <div class="row-3">
-              <div>
-                <label>GRN Qty</label>
-                <input type="number" id="gQty" min="1" value="1" required />
-              </div>
-              <div>
-                <label>Unit Cost (LKR)</label>
-                <input type="number" id="gCost" min="0" step="10" value="0" required />
-              </div>
-              <div>
-                <label>Sell Price (LKR)</label>
-                <input type="number" id="gPrice" min="0" step="10" value="0" />
-              </div>
-            </div>
-            <div class="btn-row">
-              <button type="submit" class="action success">Record GRN &amp; Add Stock</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Inventory List</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Item</th>
-                <th>Cost</th>
-                <th>Sell Price</th>
-                <th>Stock</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="stockBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Recent GRN History</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Date</th><th>Supplier</th><th>Item</th><th>Qty</th><th>Cost</th></tr>
-            </thead>
-            <tbody id="grnBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. REPAIR JOB CARD & TRACKING / QR / WHATSAPP -->
-    <section class="tab-panel" id="repairTab">
-      <div class="grid-2">
-        <div class="card">
+        <div class="panel">
           <h2>New Repair Job Card</h2>
           <form id="repairForm">
             <div class="row-2">
-              <div>
-                <label>Customer Name</label>
-                <input type="text" id="rCust" required />
-              </div>
-              <div>
-                <label>Phone Number (WhatsApp)</label>
-                <input type="text" id="rPhone" placeholder="07XXXXXXXX" required />
-              </div>
+              <div><label>Customer Name</label><input type="text" id="rCust" required /></div>
+              <div><label>Phone (WhatsApp)</label><input type="text" id="rPhone" placeholder="07XXXXXXXX" required /></div>
             </div>
-            <label>Device &amp; Model</label>
-            <input type="text" id="rDevice" placeholder="e.g. Samsung Galaxy A07 / Lenovo IdeaPad" required />
-            <label>Issue / Fault Description</label>
-            <input type="text" id="rFault" placeholder="e.g. Charging port / OS install / Display" required />
             <div class="row-2">
+              <div><label>Device &amp; Model</label><input type="text" id="rDevice" required /></div>
+              <div><label>IMEI / Serial</label><input type="text" id="rImei" placeholder="Optional" /></div>
+            </div>
+            <label>Issue / Fault</label>
+            <input type="text" id="rFault" required />
+            <div class="row-2">
+              <div><label>Est. Charge (LKR)</label><input type="number" id="rEst" min="0" value="0" /></div>
               <div>
-                <label>Estimated Charge (LKR)</label>
-                <input type="number" id="rEst" min="0" step="10" value="0" />
-              </div>
-              <div>
-                <label>Status</label>
-                <select id="rStatus">
+                <label>Stage</label>
+                <select id="rStage">
                   <option value="Received">Received</option>
-                  <option value="In Progress">In Progress</option>
+                  <option value="Checking">Checking</option>
+                  <option value="Repairing">Repairing</option>
                   <option value="Ready">Ready</option>
                   <option value="Delivered">Delivered</option>
                 </select>
               </div>
             </div>
-            <div class="btn-row">
-              <button type="submit" class="action">Create Job Card</button>
-            </div>
+            <div class="btn-row"><button type="submit" class="btn">Create Job Card</button></div>
           </form>
         </div>
 
-        <div class="card">
-          <h2>Repair Status Lookup &amp; QR Code</h2>
-          <label>Enter Job ID or Customer Phone</label>
-          <input type="text" id="trackInput" placeholder="e.g. JOB-101 or 077..." />
-          <div class="btn-row">
-            <button type="button" class="action" id="trackBtn">Check Status</button>
-          </div>
-          <div id="trackResult" style="margin-top:12px;font-size:0.9rem"></div>
-
+        <div class="panel">
+          <h2>Repair Lookup &amp; QR Tracking</h2>
+          <label>Job ID or Phone</label>
+          <input type="text" id="trackQuery" placeholder="JOB-101 or 077..." />
+          <div class="btn-row"><button type="button" class="btn" id="trackBtn">Find Job</button></div>
+          <div id="trackOut" style="margin-top:10px"></div>
           <div class="qr-box" id="qrBox">
-            <strong id="qrTitle"></strong>
-            <img id="qrImg" alt="Repair Tracking QR Code" />
-            <small id="qrLinkText" style="word-break:break-all;display:block;color:#334155"></small>
+            <strong id="qrLabel"></strong>
+            <img id="qrImg" alt="Repair QR" />
+            <small id="qrUrl" style="word-break:break-all;color:#334155"></small>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Repair Job Cards</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Job ID</th>
-                <th>Customer</th>
-                <th>Device &amp; Fault</th>
-                <th>Est. LKR</th>
-                <th>Status</th>
-                <th>Update &amp; Share</th>
-              </tr>
-            </thead>
-            <tbody id="repairBody"></tbody>
-          </table>
-        </div>
+      <div class="panel">
+        <h2>Repair Board</h2>
+        <div class="board" id="repairBoard"></div>
       </div>
     </section>
 
-    <!-- 4. CUSTOMERS & CREDIT -->
-    <section class="tab-panel" id="creditTab">
-      <div class="card">
-        <h2>Add Credit / Customer Record</h2>
-        <form id="creditForm">
+    <!-- WARRANTIES & IMEI CLAIMS -->
+    <section class="view" id="warrantyView">
+      <div class="panel">
+        <h2>Register Warranty / IMEI Claim</h2>
+        <form id="warForm">
           <div class="row-3">
-            <div>
-              <label>Customer Name</label>
-              <input type="text" id="cName" required />
-            </div>
-            <div>
-              <label>Phone</label>
-              <input type="text" id="cPhone" />
-            </div>
-            <div>
-              <label>Credit Amount (LKR)</label>
-              <input type="number" id="cAmt" min="0" step="10" required />
-            </div>
+            <div><label>IMEI / Serial</label><input type="text" id="wImei" required /></div>
+            <div><label>Product / Model</label><input type="text" id="wModel" required /></div>
+            <div><label>Warranty Days</label><input type="number" id="wDays" min="0" value="90" required /></div>
           </div>
-          <label>Note</label>
-          <input type="text" id="cNote" placeholder="Bill / Repair / Installment note" />
-          <div class="btn-row">
-            <button type="submit" class="action">Add Credit Entry</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Customer Credit Ledger</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Customer</th><th>Phone</th><th>Note</th><th>Due (LKR)</th><th>Action</th></tr>
-            </thead>
-            <tbody id="creditBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. WARRANTY & IMEI -->
-    <section class="tab-panel" id="warrantyTab">
-      <div class="card">
-        <h2>Register IMEI / Serial &amp; Warranty</h2>
-        <form id="wForm">
-          <div class="row-3">
+          <div class="row-2">
+            <div><label>Customer &amp; Phone</label><input type="text" id="wCust" /></div>
             <div>
-              <label>IMEI / Serial Number</label>
-              <input type="text" id="wImei" required />
-            </div>
-            <div>
-              <label>Item / Model</label>
-              <input type="text" id="wItem" required />
-            </div>
-            <div>
-              <label>Warranty Days</label>
-              <input type="number" id="wDays" min="0" value="30" required />
-            </div>
-          </div>
-          <label>Customer / Phone</label>
-          <input type="text" id="wCust" placeholder="Optional" />
-          <div class="btn-row">
-            <button type="submit" class="action">Save Warranty Record</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Warranty &amp; IMEI Records</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>IMEI / Serial</th><th>Item</th><th>Customer</th><th>Expires</th></tr>
-            </thead>
-            <tbody id="wBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. RELOAD & BILL PAYMENTS -->
-    <section class="tab-panel" id="reloadTab">
-      <div class="card">
-        <h2>Mobile Reload &amp; Utility Bill Log</h2>
-        <form id="rlForm">
-          <div class="row-3">
-            <div>
-              <label>Type</label>
-              <select id="rlType">
-                <option value="Mobile Reload">Mobile Reload</option>
-                <option value="Electricity Bill">Electricity Bill</option>
-                <option value="Water / Internet Bill">Water / Internet Bill</option>
+              <label>Claim Status</label>
+              <select id="wStatus">
+                <option value="Active">Active</option>
+                <option value="Claimed / RMA">Claimed / RMA</option>
+                <option value="Replaced">Replaced</option>
               </select>
             </div>
-            <div>
-              <label>Number / Account</label>
-              <input type="text" id="rlNum" required />
-            </div>
-            <div>
-              <label>Amount (LKR)</label>
-              <input type="number" id="rlAmt" min="0" step="10" required />
-            </div>
           </div>
-          <div class="btn-row">
-            <button type="submit" class="action">Log Transaction</button>
-          </div>
+          <div class="btn-row"><button type="submit" class="btn">Save Warranty</button></div>
         </form>
-      </div>
-
-      <div class="card">
-        <h2>Recent Reloads &amp; Bill Payments</h2>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Date</th><th>Type</th><th>Number / Acc</th><th>Amount (LKR)</th></tr>
-            </thead>
-            <tbody id="rlBody"></tbody>
+            <thead><tr><th>IMEI</th><th>Model</th><th>Customer</th><th>Expires</th><th>Status</th></tr></thead>
+            <tbody id="warBody"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 7. REPORTS & DATA RESET -->
-    <section class="tab-panel" id="reportTab">
-      <div class="grid-3">
-        <div class="kpi"><small>Completed Sales (LKR)</small><strong id="repSales">0.00</strong></div>
-        <div class="kpi"><small>Estimated Profit (LKR)</small><strong id="repProfit">0.00</strong></div>
-        <div class="kpi"><small>Pending Credit Due (LKR)</small><strong id="repCredit">0.00</strong></div>
-      </div>
-      <div class="card">
-        <h2>Completed Invoices History</h2>
+    <!-- INSTALLMENTS -->
+    <section class="view" id="installmentView">
+      <div class="panel">
+        <h2>Create Installment Agreement</h2>
+        <form id="insForm">
+          <div class="row-3">
+            <div><label>Customer Name</label><input type="text" id="iCust" required /></div>
+            <div><label>Phone</label><input type="text" id="iPhone" required /></div>
+            <div><label>Device / Item</label><input type="text" id="iItem" required /></div>
+          </div>
+          <div class="row-3">
+            <div><label>Total Price (LKR)</label><input type="number" id="iTotal" min="0" required /></div>
+            <div><label>Down Payment (LKR)</label><input type="number" id="iDown" min="0" value="0" required /></div>
+            <div><label>Plan / Note</label><input type="text" id="iPlan" placeholder="e.g. Koko / 6 months" /></div>
+          </div>
+          <div class="btn-row"><button type="submit" class="btn green">Save Agreement</button></div>
+        </form>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr><th>Date</th><th>Customer</th><th>Payment</th><th>Total (LKR)</th></tr>
-            </thead>
-            <tbody id="salesBody"></tbody>
+            <thead><tr><th>Customer</th><th>Device</th><th>Total</th><th>Down</th><th>Balance Due</th><th>Action</th></tr></thead>
+            <tbody id="insBody"></tbody>
           </table>
         </div>
       </div>
-      <div class="card">
-        <h2>Data Reset</h2>
-        <p style="color:var(--muted);font-size:0.88rem;margin:0 0 10px">
-          Reset all saved bills, stock, repairs, credits, warranties, and reload logs on this browser.
-        </p>
-        <button type="button" class="action danger" id="resetAllDataBtn">Reset All Data</button>
+    </section>
+
+    <!-- STOCK, VALUATION & SUPPLIER PDC -->
+    <section class="view" id="stockView">
+      <div class="grid-4">
+        <div class="kpi"><small>Asset Valuation (Cost)</small><strong id="kpiVal">0.00</strong></div>
+        <div class="kpi"><small>Avg Gross Margin</small><strong id="kpiMargin">0%</strong></div>
+        <div class="kpi"><small>Low / Out Items</small><strong id="kpiLow">0</strong></div>
+        <div class="kpi"><small>Supplier Credit Due</small><strong id="kpiSupDue">0.00</strong></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Add / Update Stock</h2>
+          <form id="stkForm">
+            <div class="row-2">
+              <div><label>Item Name</label><input type="text" id="stName" required /></div>
+              <div>
+                <label>Category</label>
+                <select id="stCat">
+                  <option value="Smart Phones">Smart Phones</option>
+                  <option value="Spare Parts">Spare Parts</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="Batteries">Batteries</option>
+                  <option value="General">General</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-3">
+              <div><label>Cost (LKR)</label><input type="number" id="stCost" min="0" required /></div>
+              <div><label>Retail Price (LKR)</label><input type="number" id="stPrice" min="0" required /></div>
+              <div><label>Qty</label><input type="number" id="stQty" min="0" value="5" required /></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Save Stock</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Record Supplier Payment (Cash / PDC)</h2>
+          <form id="pdcForm">
+            <div class="row-2">
+              <div><label>Supplier Name</label><input type="text" id="pSup" required /></div>
+              <div>
+                <label>Method</label>
+                <select id="pMethod">
+                  <option value="Cash / Bank Transfer">Cash / Bank Transfer</option>
+                  <option value="Post-Dated Cheque (PDC)">Post-Dated Cheque (PDC)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-3">
+              <div><label>Amount (LKR)</label><input type="number" id="pAmt" min="0" required /></div>
+              <div><label>Cheque / Ref No.</label><input type="text" id="pRef" /></div>
+              <div><label>Maturity Date</label><input type="date" id="pDate" /></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn amber">Record Payment</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Inventory Table</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Category</th><th>Cost</th><th>Retail</th><th>Margin</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="stkBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Supplier Payments &amp; PDC Ledger</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Supplier</th><th>Method</th><th>Ref</th><th>Maturity</th><th>Amount</th></tr></thead>
+            <tbody id="pdcBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
-  </div>
 
-  <!-- Dedicated Print Receipt Container -->
-  <div id="printReceiptSheet"></div>
+    <!-- CUSTOMERS -->
+    <section class="view" id="customerView">
+      <div class="panel">
+        <h2>Customer History &amp; Store Credit</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Phone</th><th>Sales</th><th>Credit Due</th><th>Action</th></tr></thead>
+            <tbody id="custBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS & BACKUP -->
+    <section class="view" id="reportView">
+      <div class="grid-4">
+        <div class="kpi"><small>Total Sales</small><strong id="repSales">0.00</strong></div>
+        <div class="kpi"><small>Gross Profit</small><strong id="repProfit">0.00</strong></div>
+        <div class="kpi"><small>Installments Due</small><strong id="repInsDue">0.00</strong></div>
+        <div class="kpi"><small>Invoices Count</small><strong id="repCount">0</strong></div>
+      </div>
+      <div class="panel">
+        <h2>End-of-Day Summary &amp; Backup</h2>
+        <div class="btn-row">
+          <button type="button" class="btn green" id="eodWaBtn">Send EOD Summary to WhatsApp</button>
+          <button type="button" class="btn" id="exportJsonBtn">Export JSON Backup</button>
+          <label class="btn gray" style="margin:0;cursor:pointer">
+            Import JSON <input type="file" id="importJsonInput" accept=".json" style="display:none" />
+          </label>
+          <button type="button" class="btn red" id="resetAllBtn">Reset All Data</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Customer</th><th>Method</th><th>Total (LKR)</th></tr></thead>
+            <tbody id="salesHistBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="printSheet"></div>
 
   <script>
-    const DB_KEY = "mr_mobile_flex_pos_v1";
-    const defaultData = {
-      bill: [],
+    const DB_KEY = "mr_mobile_yaga_pos_v1";
+    const SEED = {
+      stock: [
+        { name: "Samsung A07 Display", cat: "Spare Parts", cost: 6500, price: 9500, qty: 4 },
+        { name: "256GB NVMe SSD", cat: "General", cost: 7200, price: 9800, qty: 3 },
+        { name: "Fast Charger 25W", cat: "Accessories", cost: 1100, price: 1850, qty: 10 },
+        { name: "Battery Replacement", cat: "Batteries", cost: 2200, price: 3800, qty: 1 }
+      ],
+      cart: [],
       sales: [],
-      stock: [],
-      grn: [],
       repairs: [],
-      credits: [],
       warranties: [],
-      reloads: []
+      installments: [],
+      pdc: [],
+      credits: {}
     };
 
-    let db = { ...defaultData, ...JSON.parse(localStorage.getItem(DB_KEY) || "{}") };
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || "null") || structuredClone(SEED);
+    let activeCat = "All";
 
-    function saveDb() {
+    function save() {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
       renderAll();
     }
 
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
+    const fmt = (n) => (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
-    function fmt(n) {
-      return (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function formatWaPhone(raw) {
+    function waPhone(raw) {
       let p = String(raw || "").replace(/\D/g, "");
       if (p.startsWith("0")) p = "94" + p.slice(1);
       return p;
     }
 
-    function openWhatsApp(rawPhone, messageText) {
-      const phone = formatWaPhone(rawPhone);
-      const encoded = encodeURIComponent(messageText);
-      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+    function sendWa(raw, text) {
+      const p = waPhone(raw);
+      const url = p ? `https://wa.me/${p}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
       window.open(url, "_blank");
     }
 
-    function encodeJobPayload(jobObj) {
-      try {
-        const json = JSON.stringify({
-          id: jobObj.id,
-          cust: jobObj.cust,
-          phone: jobObj.phone,
-          device: jobObj.device,
-          fault: jobObj.fault,
-          est: jobObj.est,
-          status: jobObj.status
-        });
-        return btoa(unescape(encodeURIComponent(json)));
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function decodeJobPayload(encodedStr) {
-      try {
-        const json = decodeURIComponent(escape(atob(encodedStr)));
-        return JSON.parse(json);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function getTrackUrl(jobObj) {
-      const base = window.location.href.split("?")[0];
-      const payload = encodeJobPayload(jobObj);
-      return `${base}?job=${encodeURIComponent(jobObj.id)}&data=${encodeURIComponent(payload)}`;
-    }
-
-    function buildBillMessage(cust, itemsSnapshot) {
-      const lines = itemsSnapshot.map((x) => `- ${x.desc} x${x.qty} = Rs.${fmt(x.qty * x.price)}`).join("\n");
-      const total = itemsSnapshot.reduce((s, x) => s + x.qty * x.price, 0);
-      return `Mr Mobile And Computers\n${cust ? "Customer: " + cust + "\n" : ""}${lines}\nTotal: Rs. ${fmt(total)}\nTel: 0786030600 / 0766985611`;
-    }
-
-    function printBillItems(cust, phone, payType, itemsSnapshot) {
-      const total = itemsSnapshot.reduce((s, x) => s + x.qty * x.price, 0);
-      const rowsHtml = itemsSnapshot.length
-        ? itemsSnapshot.map((x) => `
-            <tr>
-              <td>${esc(x.desc)}${x.warranty ? `<br><small>ID/IMEI: ${esc(x.warranty)}</small>` : ""}</td>
-              <td>${x.qty}</td>
-              <td>${fmt(x.price)}</td>
-              <td>${fmt(x.qty * x.price)}</td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="4">No items in bill</td></tr>`;
-
-      document.getElementById("printReceiptSheet").innerHTML = `
-        <h2>Mr Mobile And Computers</h2>
+    function printSlip(title, meta, rows, total) {
+      document.getElementById("printSheet").innerHTML = `
+        <h2>${esc(title)}</h2>
         <p>Galenbindunuwewa • Tel: 0786030600 / 0766985611</p>
-        <p>Date: ${esc(new Date().toLocaleString())} • Pay: ${esc(payType || "Cash")}</p>
-        ${(cust || phone) ? `<p>Customer: ${esc(cust || "Walk-in")} ${phone ? "(" + esc(phone) + ")" : ""}</p>` : ""}
+        <p>${esc(meta)}</p>
         <table>
-          <thead>
-            <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
+          <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+          <tbody>${rows}</tbody>
         </table>
-        <div class="p-total">
-          <span>TOTAL (LKR)</span>
-          <span>${fmt(total)}</span>
-        </div>
-        <div class="p-foot">Thank you for choosing Mr Mobile And Computers.</div>
+        <div class="p-total"><span>TOTAL (LKR)</span><span>${fmt(total)}</span></div>
       `;
       window.print();
     }
 
-    function activateTab(tabId) {
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === tabId));
+    // Navigation
+    document.getElementById("mainNav").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-view]");
+      if (!btn) return;
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === btn.dataset.view));
+    });
+
+    // POS Grid & Cart
+    document.getElementById("posSearch").addEventListener("input", renderGrid);
+    document.getElementById("quickCustomBtn").addEventListener("click", () => {
+      const desc = prompt("Item / Repair description:");
+      if (!desc) return;
+      const price = parseFloat(prompt("Price (LKR):", "1500") || "0") || 0;
+      const cost = parseFloat(prompt("Cost (LKR):", "0") || "0") || 0;
+      db.cart.push({ name: desc, qty: 1, price, cost, fromStock: -1 });
+      save();
+    });
+
+    function addToCart(idx) {
+      const s = db.stock[idx];
+      if (!s || s.qty <= 0) return;
+      s.qty -= 1;
+      const existing = db.cart.find((c) => c.fromStock === idx);
+      if (existing) existing.qty += 1;
+      else db.cart.push({ name: s.name, qty: 1, price: s.price, cost: s.cost, fromStock: idx });
+      save();
     }
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+    document.getElementById("prodGrid").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-prod]");
+      if (!card) return;
+      addToCart(parseInt(card.dataset.prod, 10));
     });
 
-    // POS Bill
-    document.getElementById("billForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const desc = document.getElementById("bDesc").value.trim();
-      const qty = parseInt(document.getElementById("bQty").value, 10) || 1;
-      const cost = parseFloat(document.getElementById("bCost").value) || 0;
-      const price = parseFloat(document.getElementById("bPrice").value) || 0;
-      const warranty = document.getElementById("bWarranty").value.trim();
-      db.bill.push({ desc, qty, cost, price, warranty });
-      document.getElementById("bDesc").value = "";
-      document.getElementById("bQty").value = "1";
-      document.getElementById("bCost").value = "0";
-      document.getElementById("bPrice").value = "";
-      document.getElementById("bWarranty").value = "";
-      saveDb();
-    });
-
-    document.getElementById("billBody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-bill]");
+    document.getElementById("cartBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-rm]");
       if (!btn) return;
-      db.bill.splice(parseInt(btn.dataset.delBill, 10), 1);
-      saveDb();
+      const i = parseInt(btn.dataset.rm, 10);
+      const item = db.cart[i];
+      if (item && item.fromStock >= 0 && db.stock[item.fromStock]) db.stock[item.fromStock].qty += item.qty;
+      db.cart.splice(i, 1);
+      save();
     });
 
-    document.getElementById("clearBillBtn").addEventListener("click", () => {
-      db.bill = [];
-      saveDb();
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      db.cart.forEach((c) => { if (c.fromStock >= 0 && db.stock[c.fromStock]) db.stock[c.fromStock].qty += c.qty; });
+      db.cart = [];
+      save();
     });
 
-    document.getElementById("printOnlyBtn").addEventListener("click", () => {
-      const cust = document.getElementById("bCustName").value.trim();
-      const phone = document.getElementById("bCustPhone").value.trim();
-      const payType = document.getElementById("bPayType").value;
-      printBillItems(cust, phone, payType, [...db.bill]);
-    });
+    function finalizeSale(doPrint, doWa) {
+      if (!db.cart.length) return;
+      const cust = document.getElementById("cNameInput").value.trim() || "Walk-in";
+      const phone = document.getElementById("cPhoneInput").value.trim();
+      const method = document.getElementById("payMethod").value;
+      const disc = parseFloat(document.getElementById("discountInput").value) || 0;
+      const imei = document.getElementById("imeiInput").value.trim();
 
-    document.getElementById("completeSaleBtn").addEventListener("click", () => {
-      if (db.bill.length === 0) return;
-      const custInput = document.getElementById("bCustName").value.trim();
-      const cust = custInput || "Walk-in";
-      const phone = document.getElementById("bCustPhone").value.trim();
-      const payType = document.getElementById("bPayType").value;
-      const itemsSnapshot = [...db.bill];
-      const total = itemsSnapshot.reduce((sum, x) => sum + x.qty * x.price, 0);
-      const costSum = itemsSnapshot.reduce((sum, x) => sum + x.qty * x.cost, 0);
+      const gross = db.cart.reduce((a, b) => a + b.qty * b.price, 0);
+      const net = Math.max(0, gross - disc);
+      const costSum = db.cart.reduce((a, b) => a + b.qty * b.cost, 0);
+      const snap = [...db.cart];
 
-      db.sales.unshift({
-        date: new Date().toLocaleString(),
-        cust,
-        phone,
-        payType,
-        total,
-        profit: total - costSum,
-        items: itemsSnapshot
-      });
-
-      if (payType === "Credit (Due)") {
-        db.credits.unshift({
-          name: cust,
-          phone,
-          note: itemsSnapshot.map((x) => x.desc).join(", "),
-          due: total
-        });
+      db.sales.unshift({ date: new Date().toLocaleString(), cust, phone, method, total: net, profit: net - costSum, items: snap });
+      if (method === "Store Credit") {
+        const key = phone || cust;
+        db.credits[key] = { name: cust, phone, due: (db.credits[key]?.due || 0) + net };
+      }
+      if (imei) {
+        const exp = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
+        db.warranties.unshift({ imei, model: snap.map((x) => x.name).join(", "), cust: `${cust} ${phone}`, exp, status: "Active" });
       }
 
-      itemsSnapshot.forEach((x) => {
-        if (x.warranty) {
-          const exp = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
-          db.warranties.unshift({ imei: x.warranty, item: x.desc, cust: `${cust} ${phone}`, exp });
-        }
-      });
+      const rows = snap.map((x) => `<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${fmt(x.price)}</td><td>${fmt(x.qty * x.price)}</td></tr>`).join("");
+      const waText = `Mr Mobile And Computers\nCustomer: ${cust}\n${snap.map((x) => `- ${x.name} x${x.qty} = Rs.${fmt(x.qty * x.price)}`).join("\n")}\nDiscount: Rs.${fmt(disc)}\nTotal: Rs.${fmt(net)}`;
 
-      const waMsg = buildBillMessage(custInput, itemsSnapshot);
-      db.bill = [];
-      saveDb();
-      printBillItems(custInput, phone, payType, itemsSnapshot);
-      openWhatsApp(phone, waMsg);
+      db.cart = [];
+      document.getElementById("discountInput").value = "0";
+      document.getElementById("imeiInput").value = "";
+      save();
+
+      if (doPrint) printSlip("Mr Mobile And Computers", `${new Date().toLocaleString()} • ${cust} • ${method}`, rows, net);
+      if (doWa) sendWa(phone, waText);
+    }
+
+    document.getElementById("checkoutPrintWaBtn").addEventListener("click", () => finalizeSale(true, true));
+    document.getElementById("checkoutPrintBtn").addEventListener("click", () => finalizeSale(true, false));
+    document.getElementById("checkoutWaBtn").addEventListener("click", () => {
+      const cust = document.getElementById("cNameInput").value.trim() || "Walk-in";
+      const phone = document.getElementById("cPhoneInput").value.trim();
+      const net = db.cart.reduce((a, b) => a + b.qty * b.price, 0);
+      sendWa(phone, `Mr Mobile And Computers\nCustomer: ${cust}\nTotal: Rs.${fmt(net)}`);
     });
 
-    document.getElementById("waReceiptBtn").addEventListener("click", () => {
-      const cust = document.getElementById("bCustName").value.trim();
-      const phone = document.getElementById("bCustPhone").value.trim();
-      openWhatsApp(phone, buildBillMessage(cust, db.bill));
-    });
-
-    // Stock & GRN
-    document.getElementById("stockForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("sName").value.trim();
-      const cost = parseFloat(document.getElementById("sCost").value) || 0;
-      const price = parseFloat(document.getElementById("sPrice").value) || 0;
-      const qty = parseInt(document.getElementById("sQty").value, 10) || 0;
-      const min = parseInt(document.getElementById("sMin").value, 10) || 0;
-      const existing = db.stock.find((x) => x.name.toLowerCase() === name.toLowerCase());
-      if (existing) {
-        existing.cost = cost;
-        existing.price = price;
-        existing.qty = qty;
-        existing.min = min;
-      } else {
-        db.stock.push({ name, cost, price, qty, min });
-      }
-      e.target.reset();
-      saveDb();
-    });
-
-    document.getElementById("grnForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const supplier = document.getElementById("gSupplier").value.trim();
-      const item = document.getElementById("gItem").value.trim();
-      const qty = parseInt(document.getElementById("gQty").value, 10) || 1;
-      const cost = parseFloat(document.getElementById("gCost").value) || 0;
-      const price = parseFloat(document.getElementById("gPrice").value) || cost;
-      db.grn.unshift({ date: new Date().toLocaleDateString(), supplier, item, qty, cost });
-      const found = db.stock.find((x) => x.name.toLowerCase() === item.toLowerCase());
-      if (found) {
-        found.qty = (Number(found.qty) || 0) + qty;
-        found.cost = cost;
-        if (price > 0) found.price = price;
-      } else {
-        db.stock.push({ name: item, cost, price, qty, min: 2 });
-      }
-      e.target.reset();
-      saveDb();
-    });
-
-    document.getElementById("stockBody").addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      if (btn.dataset.sellStock !== undefined) {
-        const i = parseInt(btn.dataset.sellStock, 10);
-        const s = db.stock[i];
-        if (!s || s.qty <= 0) return;
-        s.qty -= 1;
-        db.bill.push({ desc: s.name, qty: 1, cost: s.cost, price: s.price, warranty: "" });
-        saveDb();
-        activateTab("posTab");
-      } else if (btn.dataset.adjStock !== undefined) {
-        const i = parseInt(btn.dataset.adjStock, 10);
-        const d = parseInt(btn.dataset.delta, 10);
-        db.stock[i].qty = Math.max(0, (Number(db.stock[i].qty) || 0) + d);
-        saveDb();
-      } else if (btn.dataset.delStock !== undefined) {
-        const i = parseInt(btn.dataset.delStock, 10);
-        db.stock.splice(i, 1);
-        saveDb();
-      }
-    });
-
-    // Repair
+    // Repairs
     document.getElementById("repairForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const id = "JOB-" + (100 + db.repairs.length + 1);
+      const id = "JOB-" + (1001 + db.repairs.length);
       db.repairs.unshift({
         id,
         cust: document.getElementById("rCust").value.trim(),
         phone: document.getElementById("rPhone").value.trim(),
         device: document.getElementById("rDevice").value.trim(),
+        imei: document.getElementById("rImei").value.trim(),
         fault: document.getElementById("rFault").value.trim(),
         est: parseFloat(document.getElementById("rEst").value) || 0,
-        status: document.getElementById("rStatus").value
+        stage: document.getElementById("rStage").value
       });
       e.target.reset();
-      saveDb();
+      save();
     });
 
-    document.getElementById("repairBody").addEventListener("change", (e) => {
-      const sel = e.target.closest("[data-repair-status]");
+    document.getElementById("repairBoard").addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-stage]");
       if (!sel) return;
-      const i = parseInt(sel.dataset.repairStatus, 10);
-      db.repairs[i].status = sel.value;
-      saveDb();
+      const job = db.repairs.find((r) => r.id === sel.dataset.stage);
+      if (!job) return;
+      job.stage = sel.value;
+      save();
       if (sel.value === "Ready") {
-        sendRepairWa(i);
+        const link = `${location.href.split("?")[0]}?job=${encodeURIComponent(job.id)}`;
+        sendWa(job.phone, `Mr Mobile And Computers\nRepair Ready: ${job.id} (${job.device})\nEst: Rs.${fmt(job.est)}\nTrack: ${link}`);
       }
     });
 
-    document.getElementById("repairBody").addEventListener("click", (e) => {
+    document.getElementById("repairBoard").addEventListener("click", (e) => {
       const btn = e.target.closest("button");
       if (!btn) return;
-      if (btn.dataset.waRepair !== undefined) {
-        sendRepairWa(parseInt(btn.dataset.waRepair, 10));
-      } else if (btn.dataset.qrRepair !== undefined) {
-        showRepairQr(parseInt(btn.dataset.qrRepair, 10));
-      } else if (btn.dataset.delRepair !== undefined) {
-        db.repairs.splice(parseInt(btn.dataset.delRepair, 10), 1);
-        saveDb();
+      const job = db.repairs.find((r) => r.id === btn.dataset.job);
+      if (!job) return;
+      const link = `${location.href.split("?")[0]}?job=${encodeURIComponent(job.id)}`;
+      if (btn.dataset.act === "wa") {
+        sendWa(job.phone, `Mr Mobile And Computers\n${job.id} • ${job.device}\nStatus: ${job.stage}\nTrack: ${link}`);
+      } else if (btn.dataset.act === "qr") {
+        document.getElementById("qrLabel").textContent = `${job.id} — ${job.stage}`;
+        document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=165x165&data=${encodeURIComponent(link)}`;
+        document.getElementById("qrUrl").textContent = link;
+        document.getElementById("qrBox").classList.add("show");
+      } else if (btn.dataset.act === "print") {
+        printSlip("Repair Job Sheet", `${job.id} • ${job.cust} (${job.phone}) • ${job.stage}`,
+          `<tr><td>${esc(job.device)} (${esc(job.fault)})</td><td>1</td><td>${fmt(job.est)}</td><td>${fmt(job.est)}</td></tr>`, job.est);
       }
     });
-
-    function sendRepairWa(i) {
-      const r = db.repairs[i];
-      if (!r) return;
-      const link = getTrackUrl(r);
-      const readyLine = r.status === "Ready" ? "\nඔබගේ භාණ්ඩය සාදා අවසන් (Ready for Pickup)." : "";
-      const text = `Mr Mobile And Computers - Repair Update\nJob ID: ${r.id}\nCustomer: ${r.cust}\nDevice: ${r.device}\nStatus: ${r.status}${readyLine}\nEst: Rs. ${fmt(r.est)}\nTrack Link: ${link}\nTel: 0786030600 / 0766985611`;
-      openWhatsApp(r.phone, text);
-    }
-
-    function showRepairQr(i) {
-      const r = db.repairs[i];
-      if (!r) return;
-      const link = getTrackUrl(r);
-      const qrBox = document.getElementById("qrBox");
-      const qrImg = document.getElementById("qrImg");
-      document.getElementById("qrTitle").textContent = `${r.id} • ${r.device} (${r.status})`;
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(link)}`;
-      document.getElementById("qrLinkText").textContent = link;
-      qrBox.classList.add("show");
-      renderJobCardResult(r);
-    }
-
-    function renderJobCardResult(match) {
-      const res = document.getElementById("trackResult");
-      res.innerHTML = `
-        <div class="kpi">
-          <strong>${esc(match.id)} — ${esc(match.status)}</strong>
-          <small>Customer: ${esc(match.cust)} (${esc(match.phone)})</small>
-          <small>Device: ${esc(match.device)} • Fault: ${esc(match.fault)}</small>
-          <small>Est. Charge: LKR ${fmt(match.est)}</small>
-        </div>
-      `;
-    }
-
-    function lookupJob(query) {
-      const q = String(query || "").trim().toLowerCase();
-      const res = document.getElementById("trackResult");
-      if (!q) { res.textContent = ""; return; }
-      const match = db.repairs.find((r) => r.id.toLowerCase() === q || r.phone.toLowerCase().includes(q));
-      if (!match) {
-        res.innerHTML = `<span class="out">No job found for "${esc(q)}".</span>`;
-        return;
-      }
-      renderJobCardResult(match);
-    }
 
     document.getElementById("trackBtn").addEventListener("click", () => {
-      lookupJob(document.getElementById("trackInput").value);
+      const q = document.getElementById("trackQuery").value.trim().toLowerCase();
+      const m = db.repairs.find((r) => r.id.toLowerCase() === q || r.phone.toLowerCase().includes(q));
+      document.getElementById("trackOut").innerHTML = m
+        ? `<div class="kpi"><strong>${esc(m.id)} — ${esc(m.stage)}</strong><small>${esc(m.cust)} • ${esc(m.device)} • Rs.${fmt(m.est)}</small></div>`
+        : `<span class="out">No job found.</span>`;
     });
 
-    // Credit
-    document.getElementById("creditForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      db.credits.unshift({
-        name: document.getElementById("cName").value.trim(),
-        phone: document.getElementById("cPhone").value.trim(),
-        due: parseFloat(document.getElementById("cAmt").value) || 0,
-        note: document.getElementById("cNote").value.trim()
-      });
-      e.target.reset();
-      saveDb();
-    });
-
-    document.getElementById("creditBody").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-paid-credit]");
-      if (!btn) return;
-      db.credits.splice(parseInt(btn.dataset.paidCredit, 10), 1);
-      saveDb();
-    });
-
-    // Warranty
-    document.getElementById("wForm").addEventListener("submit", (e) => {
+    // Warranties
+    document.getElementById("warForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const days = parseInt(document.getElementById("wDays").value, 10) || 0;
       const exp = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
       db.warranties.unshift({
         imei: document.getElementById("wImei").value.trim(),
-        item: document.getElementById("wItem").value.trim(),
+        model: document.getElementById("wModel").value.trim(),
         cust: document.getElementById("wCust").value.trim(),
-        exp
+        exp,
+        status: document.getElementById("wStatus").value
       });
       e.target.reset();
-      saveDb();
+      save();
     });
 
-    // Reload
-    document.getElementById("rlForm").addEventListener("submit", (e) => {
+    // Installments
+    document.getElementById("insForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      db.reloads.unshift({
-        date: new Date().toLocaleString(),
-        type: document.getElementById("rlType").value,
-        num: document.getElementById("rlNum").value.trim(),
-        amt: parseFloat(document.getElementById("rlAmt").value) || 0
+      const total = parseFloat(document.getElementById("iTotal").value) || 0;
+      const down = parseFloat(document.getElementById("iDown").value) || 0;
+      db.installments.unshift({
+        cust: document.getElementById("iCust").value.trim(),
+        phone: document.getElementById("iPhone").value.trim(),
+        item: document.getElementById("iItem").value.trim(),
+        total, down, balance: Math.max(0, total - down)
       });
       e.target.reset();
-      saveDb();
+      save();
     });
 
-    // Reset All Data
-    document.getElementById("resetAllDataBtn").addEventListener("click", () => {
-      if (!confirm("Reset all saved data on this browser?")) return;
-      db = { ...defaultData, bill: [], sales: [], stock: [], grn: [], repairs: [], credits: [], warranties: [], reloads: [] };
-      localStorage.removeItem(DB_KEY);
-      renderAll();
+    document.getElementById("insBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pay-ins]");
+      if (!btn) return;
+      const row = db.installments[parseInt(btn.dataset.payIns, 10)];
+      if (!row) return;
+      const pay = parseFloat(prompt("Installment payment (LKR):", "2000") || "0") || 0;
+      row.balance = Math.max(0, row.balance - pay);
+      save();
     });
+
+    // Stock & PDC
+    document.getElementById("stkForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("stName").value.trim();
+      const cat = document.getElementById("stCat").value;
+      const cost = parseFloat(document.getElementById("stCost").value) || 0;
+      const price = parseFloat(document.getElementById("stPrice").value) || 0;
+      const qty = parseInt(document.getElementById("stQty").value, 10) || 0;
+      const found = db.stock.find((s) => s.name.toLowerCase() === name.toLowerCase());
+      if (found) Object.assign(found, { cat, cost, price, qty });
+      else db.stock.push({ name, cat, cost, price, qty });
+      e.target.reset();
+      save();
+    });
+
+    document.getElementById("stkBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const i = parseInt(btn.dataset.i, 10);
+      if (btn.dataset.act === "restock") db.stock[i].qty += 1;
+      if (btn.dataset.act === "del") db.stock.splice(i, 1);
+      save();
+    });
+
+    document.getElementById("pdcForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      db.pdc.unshift({
+        sup: document.getElementById("pSup").value.trim(),
+        method: document.getElementById("pMethod").value,
+        amt: parseFloat(document.getElementById("pAmt").value) || 0,
+        ref: document.getElementById("pRef").value.trim(),
+        date: document.getElementById("pDate").value || "-"
+      });
+      e.target.reset();
+      save();
+    });
+
+    document.getElementById("custBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-clear-c]");
+      if (!btn) return;
+      delete db.credits[btn.dataset.clearC];
+      save();
+    });
+
+    // Reports & Backup
+    document.getElementById("eodWaBtn").addEventListener("click", () => {
+      const salesSum = db.sales.reduce((a, b) => a + b.total, 0);
+      const profSum = db.sales.reduce((a, b) => a + b.profit, 0);
+      sendWa("0786030600", `EOD Report - Mr Mobile And Computers\nInvoices: ${db.sales.length}\nSales: Rs.${fmt(salesSum)}\nProfit: Rs.${fmt(profSum)}`);
+    });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mr-mobile-pos-backup.json";
+      a.click();
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { db = { ...structuredClone(SEED), ...JSON.parse(reader.result) }; save(); }
+        catch (_) { alert("Invalid JSON backup"); }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("Reset all data to sample stock?")) return;
+      db = structuredClone(SEED);
+      save();
+    });
+
+    function renderGrid() {
+      const cats = ["All", ...new Set(db.stock.map((s) => s.cat))];
+      document.getElementById("catChips").innerHTML = cats.map((c) =>
+        `<button type="button" class="chip ${c === activeCat ? "active" : ""}" onclick="window.__setCat('${esc(c)}')">${esc(c)}</button>`
+      ).join("");
+
+      const q = document.getElementById("posSearch").value.trim().toLowerCase();
+      const list = db.stock.map((s, i) => ({ s, i })).filter(({ s }) =>
+        (activeCat === "All" || s.cat === activeCat) && (!q || s.name.toLowerCase().includes(q))
+      );
+
+      document.getElementById("prodGrid").innerHTML = list.map(({ s, i }) => {
+        const cls = s.qty <= 0 ? "out" : s.qty <= 2 ? "low" : "ok";
+        const label = s.qty <= 0 ? "Out of stock" : `${s.qty} in stock`;
+        return `<div class="prod-card" data-prod="${i}">
+          <div class="prod-cat">${esc(s.cat)}</div>
+          <div class="prod-name">${esc(s.name)}</div>
+          <div class="prod-price">Rs. ${fmt(s.price)}</div>
+          <div class="prod-stock ${cls}">${label}</div>
+        </div>`;
+      }).join("");
+    }
+    window.__setCat = (c) => { activeCat = c; renderGrid(); };
 
     function renderAll() {
-      const bBody = document.getElementById("billBody");
-      bBody.innerHTML = "";
-      let bTot = 0;
-      db.bill.forEach((x, i) => {
-        const lt = x.qty * x.price;
-        bTot += lt;
-        bBody.innerHTML += `<tr>
-          <td>${esc(x.desc)}${x.warranty ? `<br><small style="color:#94a3b8">ID/IMEI: ${esc(x.warranty)}</small>` : ""}</td>
-          <td>${x.qty}</td>
-          <td>${fmt(x.price)}</td>
-          <td>${fmt(lt)}</td>
-          <td><button type="button" class="mini danger" data-del-bill="${i}">X</button></td>
-        </tr>`;
-      });
-      document.getElementById("billTotal").textContent = fmt(bTot);
+      renderGrid();
 
-      const sBody = document.getElementById("stockBody");
-      sBody.innerHTML = db.stock.length ? "" : `<tr><td colspan="5" style="color:#94a3b8">No stock items.</td></tr>`;
-      db.stock.forEach((s, i) => {
-        const cls = s.qty <= 0 ? "out" : s.qty <= s.min ? "low" : "ok";
-        sBody.innerHTML += `<tr>
-          <td>${esc(s.name)}</td>
-          <td>${fmt(s.cost)}</td>
-          <td>${fmt(s.price)}</td>
-          <td class="${cls}">${s.qty}</td>
+      // Cart
+      let gross = 0;
+      document.getElementById("cartBody").innerHTML = db.cart.map((c, i) => {
+        const lt = c.qty * c.price; gross += lt;
+        return `<tr><td>${esc(c.name)}</td><td>${c.qty}</td><td>${fmt(c.price)}</td><td>${fmt(lt)}</td><td><button class="btn red sm" data-rm="${i}">X</button></td></tr>`;
+      }).join("");
+      const disc = parseFloat(document.getElementById("discountInput").value) || 0;
+      document.getElementById("cartNetTotal").textContent = fmt(Math.max(0, gross - disc));
+
+      // Repair Board
+      const stages = ["Received", "Checking", "Repairing", "Ready", "Delivered"];
+      document.getElementById("repairBoard").innerHTML = stages.map((st) => {
+        const jobs = db.repairs.filter((r) => r.stage === st);
+        return `<div class="col">
+          <div class="col-head"><span>${st}</span><span>${jobs.length}</span></div>
+          ${jobs.map((r) => `<div class="job-card">
+            <strong>${esc(r.id)}</strong> • ${esc(r.device)}<br/>
+            <small style="color:#94a3b8">${esc(r.cust)} (${esc(r.phone)}) • Rs.${fmt(r.est)}</small>
+            <select data-stage="${esc(r.id)}" style="margin-top:6px;padding:4px">
+              ${stages.map((x) => `<option value="${x}" ${x === st ? "selected" : ""}>${x}</option>`).join("")}
+            </select>
+            <div class="btn-row">
+              <button class="btn green sm" data-job="${esc(r.id)}" data-act="wa">WA</button>
+              <button class="btn gray sm" data-job="${esc(r.id)}" data-act="qr">QR</button>
+              <button class="btn sm" data-job="${esc(r.id)}" data-act="print">Slip</button>
+            </div>
+          </div>`).join("")}
+        </div>`;
+      }).join("");
+
+      // Warranties
+      document.getElementById("warBody").innerHTML = db.warranties.map((w) =>
+        `<tr><td>${esc(w.imei)}</td><td>${esc(w.model)}</td><td>${esc(w.cust)}</td><td>${esc(w.exp)}</td><td>${esc(w.status)}</td></tr>`
+      ).join("");
+
+      // Installments
+      document.getElementById("insBody").innerHTML = db.installments.map((x, i) =>
+        `<tr><td>${esc(x.cust)}</td><td>${esc(x.item)}</td><td>${fmt(x.total)}</td><td>${fmt(x.down)}</td><td class="low">${fmt(x.balance)}</td><td><button class="btn green sm" data-pay-ins="${i}">+Pay</button></td></tr>`
+      ).join("");
+
+      // Stock & Valuation
+      let assetVal = 0, marginSum = 0, lowCnt = 0;
+      document.getElementById("stkBody").innerHTML = db.stock.map((s, i) => {
+        assetVal += s.cost * s.qty;
+        const m = s.price > 0 ? Math.round(((s.price - s.cost) / s.price) * 100) : 0;
+        marginSum += m;
+        if (s.qty <= 2) lowCnt++;
+        return `<tr>
+          <td>${esc(s.name)}</td><td>${esc(s.cat)}</td><td>${fmt(s.cost)}</td><td>${fmt(s.price)}</td>
+          <td class="ok">${m}%</td><td class="${s.qty <= 0 ? "out" : s.qty <= 2 ? "low" : "ok"}">${s.qty}</td>
           <td>
-            <button type="button" class="mini success" data-sell-stock="${i}" ${s.qty <= 0 ? "disabled" : ""}>+ Bill</button>
-            <button type="button" class="mini secondary" data-adj-stock="${i}" data-delta="1">+1</button>
-            <button type="button" class="mini warn" data-adj-stock="${i}" data-delta="-1">-1</button>
-            <button type="button" class="mini danger" data-del-stock="${i}">Del</button>
+            <button class="btn green sm" data-i="${i}" data-act="restock">+1</button>
+            <button class="btn red sm" data-i="${i}" data-act="del">Del</button>
           </td>
         </tr>`;
+      }).join("");
+      document.getElementById("kpiVal").textContent = fmt(assetVal);
+      document.getElementById("kpiMargin").textContent = (db.stock.length ? Math.round(marginSum / db.stock.length) : 0) + "%";
+      document.getElementById("kpiLow").textContent = String(lowCnt);
+
+      // PDC
+      const pdcSum = db.pdc.reduce((a, b) => a + b.amt, 0);
+      document.getElementById("kpiSupDue").textContent = fmt(pdcSum);
+      document.getElementById("pdcBody").innerHTML = db.pdc.map((p) =>
+        `<tr><td>${esc(p.sup)}</td><td>${esc(p.method)}</td><td>${esc(p.ref)}</td><td>${esc(p.date)}</td><td>${fmt(p.amt)}</td></tr>`
+      ).join("");
+
+      // Customers
+      const map = {};
+      db.sales.forEach((s) => {
+        const k = s.phone || s.cust;
+        map[k] = map[k] || { name: s.cust, phone: s.phone, count: 0, due: 0 };
+        map[k].count += 1;
       });
-
-      document.getElementById("grnBody").innerHTML = db.grn.map((g) =>
-        `<tr><td>${esc(g.date)}</td><td>${esc(g.supplier)}</td><td>${esc(g.item)}</td><td>${g.qty}</td><td>${fmt(g.cost)}</td></tr>`
+      Object.entries(db.credits).forEach(([k, v]) => {
+        map[k] = { ...(map[k] || { name: v.name, phone: v.phone, count: 0 }), due: v.due };
+      });
+      document.getElementById("custBody").innerHTML = Object.entries(map).map(([k, v]) =>
+        `<tr><td>${esc(v.name)}</td><td>${esc(v.phone)}</td><td>${v.count}</td><td class="low">${fmt(v.due)}</td><td>${v.due > 0 ? `<button class="btn green sm" data-clear-c="${esc(k)}">Settle</button>` : "-"}</td></tr>`
       ).join("");
 
-      document.getElementById("repairBody").innerHTML = db.repairs.map((r, i) => `
-        <tr>
-          <td><strong>${esc(r.id)}</strong></td>
-          <td>${esc(r.cust)}<br><small style="color:#94a3b8">${esc(r.phone)}</small></td>
-          <td>${esc(r.device)}<br><small style="color:#94a3b8">${esc(r.fault)}</small></td>
-          <td>${fmt(r.est)}</td>
-          <td><span class="badge">${esc(r.status)}</span></td>
-          <td>
-            <select data-repair-status="${i}" style="width:auto;padding:4px;margin-bottom:4px">
-              ${["Received","In Progress","Ready","Delivered"].map((st) =>
-                `<option value="${st}" ${r.status === st ? "selected" : ""}>${st}</option>`
-              ).join("")}
-            </select><br/>
-            <button type="button" class="mini success" data-wa-repair="${i}">WhatsApp</button>
-            <button type="button" class="mini secondary" data-qr-repair="${i}">QR</button>
-            <button type="button" class="mini danger" data-del-repair="${i}">Del</button>
-          </td>
-        </tr>
-      `).join("");
-
-      document.getElementById("creditBody").innerHTML = db.credits.map((c, i) => `
-        <tr>
-          <td>${esc(c.name)}</td>
-          <td>${esc(c.phone)}</td>
-          <td>${esc(c.note)}</td>
-          <td class="low">${fmt(c.due)}</td>
-          <td><button type="button" class="mini success" data-paid-credit="${i}">Paid</button></td>
-        </tr>
-      `).join("");
-
-      document.getElementById("wBody").innerHTML = db.warranties.map((w) =>
-        `<tr><td>${esc(w.imei)}</td><td>${esc(w.item)}</td><td>${esc(w.cust)}</td><td>${esc(w.exp)}</td></tr>`
-      ).join("");
-
-      document.getElementById("rlBody").innerHTML = db.reloads.map((r) =>
-        `<tr><td>${esc(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.num)}</td><td>${fmt(r.amt)}</td></tr>`
-      ).join("");
-
-      const totalSales = db.sales.reduce((s, x) => s + (Number(x.total) || 0), 0);
-      const totalProfit = db.sales.reduce((s, x) => s + (Number(x.profit) || 0), 0);
-      const totalDue = db.credits.reduce((s, x) => s + (Number(x.due) || 0), 0);
-      document.getElementById("repSales").textContent = fmt(totalSales);
-      document.getElementById("repProfit").textContent = fmt(totalProfit);
-      document.getElementById("repCredit").textContent = fmt(totalDue);
-
-      document.getElementById("salesBody").innerHTML = db.sales.map((s) =>
-        `<tr><td>${esc(s.date)}</td><td>${esc(s.cust)}</td><td>${esc(s.payType)}</td><td>${fmt(s.total)}</td></tr>`
+      // Reports
+      const salesSum = db.sales.reduce((a, b) => a + b.total, 0);
+      const profSum = db.sales.reduce((a, b) => a + b.profit, 0);
+      const insDue = db.installments.reduce((a, b) => a + b.balance, 0);
+      document.getElementById("repSales").textContent = fmt(salesSum);
+      document.getElementById("repProfit").textContent = fmt(profSum);
+      document.getElementById("repInsDue").textContent = fmt(insDue);
+      document.getElementById("repCount").textContent = String(db.sales.length);
+      document.getElementById("salesHistBody").innerHTML = db.sales.map((s) =>
+        `<tr><td>${esc(s.date)}</td><td>${esc(s.cust)}</td><td>${esc(s.method)}</td><td>${fmt(s.total)}</td></tr>`
       ).join("");
     }
 
     renderAll();
 
-    // Handle ?job=... and ?data=... from QR scans on any device
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialJob = urlParams.get("job");
-    const encodedData = urlParams.get("data");
-    if (initialJob || encodedData) {
-      activateTab("repairTab");
-      if (initialJob) {
-        document.getElementById("trackInput").value = initialJob;
-      }
-      const decoded = encodedData ? decodeJobPayload(encodedData) : null;
-      if (decoded && decoded.id) {
-        renderJobCardResult(decoded);
-      } else if (initialJob) {
-        lookupJob(initialJob);
-      }
+    const jobParam = new URLSearchParams(location.search).get("job");
+    if (jobParam) {
+      document.querySelector('[data-view="repairView"]').click();
+      document.getElementById("trackQuery").value = jobParam;
+      document.getElementById("trackBtn").click();
     }
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
     }
   </script>
 </body>
