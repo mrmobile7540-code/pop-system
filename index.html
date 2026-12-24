@@ -424,7 +424,7 @@
       }
     }
 
-    async function pullCloud() {
+ async function pullCloud() {
       if (!cloudEnabled()) { setSyncPill("Local Mode"); return; }
       try {
         setSyncPill("Pulling...");
@@ -432,13 +432,18 @@
           `${CLOUD_CONFIG.url}/rest/v1/pos_state?shop_id=eq.${encodeURIComponent(CLOUD_CONFIG.shopId)}&select=payload`,
           { headers: { "apikey": CLOUD_CONFIG.anonKey, "Authorization": `Bearer ${CLOUD_CONFIG.anonKey}` } }
         );
-        if (!res.ok) return;
+        if (!res.ok) {
+          setSyncPill(`Error ${res.status}`);
+          return;
+        }
         const rows = await res.json();
         if (rows?.[0]?.payload) {
           db = { ...structuredClone(SEED), ...rows[0].payload };
           localStorage.setItem(DB_KEY, JSON.stringify(db));
           renderAll();
           setSyncPill("Cloud Synced");
+        } else {
+          setSyncPill("Cloud Ready");
         }
       } catch (_) {
         setSyncPill("Offline Mode");
