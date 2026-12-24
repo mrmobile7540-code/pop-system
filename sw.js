@@ -1,4 +1,4 @@
-const CACHE_NAME = "mr-mobile-pos-v5";
+const CACHE_NAME = "mr-mobile-pos-v6";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
